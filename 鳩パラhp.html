@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>パラッツォ鳩ヶ谷 20スロ フロアマップ</title>
+  <style>
+    /* ベースリセット・変数定義 */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-header: #ffffff;
+      --border-color: #cbd5e1;
+      --bar-blue: #1d4ed8;
+      --bar-empty: #94a3b8;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --cell-height: 24px;
+      --cell-width: 44px;
+      --bar-width: 24px;
+      /* ステータスカラー */
+      --st-none-bg: #ffffff;
+      --st-none-text: #1e293b;
+      --st-high-bg: #fef08a;
+      --st-high-text: #854d0e;
+      --st-empty-bg: #bae6fd;
+      --st-empty-text: #075985;
+      --st-avoid-bg: #fecdd3;
+      --st-avoid-text: #9f1239;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-20s {
+      background-color: var(--bar-blue);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .title-group h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .search-input {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      width: 190px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--bar-blue);
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s, transform 0.05s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--bar-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #1e40af;
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background-color: #f1f5f9;
+    }
+
+    .zoom-group {
+      display: flex;
+      align-items: center;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .zoom-btn {
+      background: transparent;
+      border: none;
+      padding: 5px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover {
+      background-color: #e2e8f0;
+    }
+
+    .zoom-label {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 8px;
+      min-width: 48px;
+      text-align: center;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    /* 凡例バー */
+    .legend-bar {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 6px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      z-index: 15;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background-color: #f8fafc;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .search-message {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: #dc2626;
+    }
+
+    .search-message.ok {
+      color: #15803d;
+    }
+
+    /* 編集モード切り替えボタン・ツールバー */
+    .btn-edit-toggle {
+      background-color: #f8fafc;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .btn-edit-toggle.active {
+      background-color: #dc2626;
+      color: #ffffff;
+      border-color: #b91c1c;
+    }
+
+    .edit-toolbar {
+      display: none;
+      background-color: #fef2f2;
+      border-bottom: 2px solid #dc2626;
+      padding: 6px 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      z-index: 16;
+    }
+
+    body.is-edit-mode .edit-toolbar {
+      display: flex;
+    }
+
+    .edit-toolbar-label {
+      font-weight: 800;
+      color: #b91c1c;
+      margin-right: 4px;
+    }
+
+    .edit-toast {
+      margin-left: auto;
+      font-weight: 700;
+      color: #15803d;
+      font-size: 11px;
+    }
+
+    body.is-edit-mode .map-viewport {
+      box-shadow: inset 0 0 0 3px #dc2626;
+    }
+
+    body.is-edit-mode .model-segment {
+      cursor: pointer;
+      outline: 1px dashed rgba(254, 202, 202, 0.9);
+      outline-offset: -1px;
+    }
+
+    body.is-edit-mode .model-segment:hover {
+      background-color: #b91c1c;
+    }
+
+    /* マップスクロール領域 */
+    .map-viewport {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      background-color: #f4f6f9;
+      background-image: radial-gradient(#cbd5e1 0.8px, transparent 0.8px);
+      background-size: 18px 18px;
+    }
+
+    .map-canvas {
+      transform-origin: top left;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 28px;
+      min-width: max-content;
+      padding-bottom: 16px;
+      padding-right: 16px;
+    }
+
+    /* 上段・下段の行コンテナ（右揃え・上揃え・間隔10px） */
+    .island-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .aisle-label {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.15em;
+      padding: 0 4px;
+      margin: -18px 0;
+      pointer-events: none;
+    }
+
+    .entrance-badge {
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    /* BOXカード：透明背景にして左右列の個別高さ（14台列の余白透過）に対応 */
+    .box-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .box-body {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .box-side {
+      display: flex;
+      flex-direction: row;
+      background-color: #ffffff;
+      border: 1px solid #94a3b8;
+      overflow: hidden;
+    }
+
+    .box-side.left {
+      border-radius: 6px 0 0 6px;
+      border-right: 1px solid #475569;
+    }
+
+    .box-side.right {
+      border-radius: 0 6px 6px 0;
+      border-left: 1px solid #475569;
+    }
+
+    /* 機種名バー（青） */
+    .model-bar {
+      width: var(--bar-width);
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bar-blue);
+    }
+
+    .model-segment {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background-color: var(--bar-blue);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+      overflow: hidden;
+      padding: 2px 0;
+    }
+
+    .model-segment:last-child {
+      border-bottom: none;
+    }
+
+    .model-segment.is-empty {
+      background-color: var(--bar-empty);
+    }
+
+    /* 縦書きテキスト（英数字正対） */
+    .model-text {
+      writing-mode: vertical-rl;
+      -webkit-text-orientation: upright;
+      text-orientation: upright;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    /* 台番セル列 */
+    .cells-col {
+      display: flex;
+      flex-direction: column;
+      width: var(--cell-width);
+    }
+
+    .unit-cell {
+      height: var(--cell-height);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--st-none-text);
+      background-color: var(--st-none-bg);
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      transition: background-color 0.1s;
+    }
+
+    .unit-cell:last-child {
+      border-bottom: none;
+    }
+
+    .unit-cell:hover {
+      filter: brightness(0.95);
+    }
+
+    .unit-cell.segment-boundary {
+      border-top: 2px solid #0f172a;
+    }
+
+    /* ステータス色 */
+    .unit-cell.status-high {
+      background-color: var(--st-high-bg);
+      color: var(--st-high-text);
+    }
+
+    .unit-cell.status-empty {
+      background-color: var(--st-empty-bg);
+      color: var(--st-empty-text);
+    }
+
+    .unit-cell.status-avoid {
+      background-color: var(--st-avoid-bg);
+      color: var(--st-avoid-text);
+    }
+
+    /* 検索ハイライト */
+    .unit-cell.is-highlighted {
+      background-color: #facc15 !important;
+      color: #000000 !important;
+      outline: 2px solid #b45309;
+      outline-offset: -2px;
+      z-index: 5;
+      animation: pulseHighlight 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseHighlight {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    /* モーダル共通 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 340px;
+      padding: 18px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .modal-subtitle {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: #64748b;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .status-choice {
+      padding: 12px 8px;
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+      background-color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      color: #334155;
+    }
+
+    .status-choice.active[data-status="none"] {
+      border-color: #475569;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    .status-choice.active[data-status="high"] {
+      border-color: #eab308;
+      background-color: #fef08a;
+      color: #854d0e;
+    }
+
+    .status-choice.active[data-status="empty"] {
+      border-color: #0ea5e9;
+      background-color: #bae6fd;
+      color: #075985;
+    }
+
+    .status-choice.active[data-status="avoid"] {
+      border-color: #f43f5e;
+      background-color: #fecdd3;
+      color: #9f1239;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* 機種名編集モーダル用 */
+    .edit-seg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 50vh;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      padding-right: 2px;
+    }
+
+    .edit-seg-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .edit-seg-name {
+      flex: 1;
+      padding: 7px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .edit-seg-count {
+      width: 56px;
+      padding: 7px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .edit-seg-del {
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid #fca5a5;
+      background-color: #fef2f2;
+      color: #dc2626;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .edit-total-bar {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      background-color: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .edit-total-bar.is-error {
+      background-color: #fef2f2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="badge-20s">20S</div>
+      <div class="title-group">
+        <h1>パラッツォ鳩ヶ谷 20スロ フロアマップ</h1>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="台番・機種名検索（例: 3505, 喰種）" />
+        <button id="searchBtn" class="btn btn-primary" type="button">検索</button>
+        <button id="clearSearchBtn" class="btn btn-outline" type="button">クリア</button>
+      </div>
+
+      <div class="zoom-group">
+        <button id="zoomOutBtn" class="zoom-btn" type="button" title="縮小">−</button>
+        <span id="zoomLabel" class="zoom-label" title="100%に戻す">100%</span>
+        <button id="zoomInBtn" class="zoom-btn" type="button" title="拡大">＋</button>
+      </div>
+
+      <button id="editModeToggleBtn" class="btn btn-edit-toggle" type="button">編集モード: OFF</button>
+    </div>
+  </header>
+
+  <!-- 編集モード用サブツールバー（ON時のみ表示） -->
+  <div class="edit-toolbar" id="editToolbar">
+    <span class="edit-toolbar-label">編集モード中（列をタップして機種名・台数を変更）</span>
+    <button id="copyJsonBtn" class="btn btn-outline" type="button">JSONコピー</button>
+    <button id="exportHtmlBtn" class="btn btn-primary" type="button">HTML出力</button>
+    <button id="resetCustomBtn" class="btn btn-outline" type="button" style="color:#dc2626;border-color:#fca5a5;">編集をリセット</button>
+    <span id="editToast" class="edit-toast"></span>
+  </div>
+
+  <!-- 凡例バー -->
+  <div class="legend-bar">
+    <span class="legend-item"><span class="legend-dot" style="background:#ffffff;border:1px solid #94a3b8;"></span>未チェック</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#fef08a;border:1px solid #eab308;"></span>1</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#bae6fd;border:1px solid #0ea5e9;"></span>2</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#fecdd3;border:1px solid #f43f5e;"></span>3</span>
+    <span class="legend-item" id="recordCountBadge">記録 0台</span>
+    <span id="searchMessage" class="search-message"></span>
+  </div>
+
+  <!-- マップ表示領域 -->
+  <main class="map-viewport" id="mapViewport">
+    <div class="map-canvas" id="mapCanvas">
+      <!-- 上段 14BOX -->
+      <div class="island-row" id="upperRow"></div>
+      <div class="aisle-label">
+        <span>◀ 中 央 通 路 ▶</span>
+        <span class="entrance-badge">← 入場</span>
+      </div>
+      <!-- 下段 15BOX -->
+      <div class="island-row" id="lowerRow"></div>
+    </div>
+  </main>
+
+  <!-- ステータスワンタップモーダル -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modalTitle">台番 -</div>
+          <div class="modal-subtitle" id="modalSubtitle">機種名</div>
+        </div>
+        <button class="modal-close" id="modalCloseBtn" type="button">×</button>
+      </div>
+
+      <div class="status-grid" id="statusGrid">
+        <button type="button" class="status-choice" data-status="none">未チェック</button>
+        <button type="button" class="status-choice" data-status="high">1</button>
+        <button type="button" class="status-choice" data-status="empty">2</button>
+        <button type="button" class="status-choice" data-status="avoid">3</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 機種名・台数編集モーダル（編集モードON時） -->
+  <div class="modal-overlay" id="editModelModal">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="editModelTitle">列の機種編集</div>
+          <div class="modal-subtitle" id="editModelSubtitle">合計台数を合わせて保存してください</div>
+        </div>
+        <button class="modal-close" id="editModelCloseBtn" type="button">×</button>
+      </div>
+
+      <div class="edit-seg-list" id="editSegList"></div>
+
+      <div style="margin-bottom:10px;">
+        <button id="addSegBtn" class="btn btn-outline" type="button" style="width:100%;">＋ 機種を追加</button>
+      </div>
+
+      <div class="edit-total-bar" id="editTotalBar">合計: 0 / 0 台</div>
+
+      <div class="modal-actions">
+        <button id="editModelCancelBtn" class="btn btn-outline" type="button">キャンセル</button>
+        <button id="editModelSaveBtn" class="btn btn-primary" type="button">保存して反映</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'palazzo_hatogaya_20s_memos_v1';
+      var CUSTOM_MODELS_KEY = 'palazzo_hatogaya_20s_custom_models_v1';
+      var BAKED_CUSTOM_MODELS = /*__BAKED_CUSTOM_MODELS_START__*/null/*__BAKED_CUSTOM_MODELS_END__*/;
+
+      // ==========================================
+      // 4・9 除外の連番生成ヘルパー関数
+      // ==========================================
+      function hasForbiddenDigit(n) {
+        var s = String(n);
+        return s.indexOf('4') !== -1 || s.indexOf('9') !== -1;
+      }
+
+      // start 〜 end の範囲から 4・9 を除いた昇順配列を返す
+      function seqRange(start, end) {
+        var arr = [];
+        for (var n = start; n <= end; n++) {
+          if (!hasForbiddenDigit(n)) {
+            arr.push(n);
+          }
+        }
+        return arr;
+      }
+
+      // prevLastNum の次から 4・9 を除いて count 個の昇順配列を返す
+      function seqAfter(prevLastNum, count) {
+        var arr = [];
+        var n = prevLastNum + 1;
+        while (arr.length < count) {
+          if (!hasForbiddenDigit(n)) {
+            arr.push(n);
+          }
+          n++;
+        }
+        return arr;
+      }
+
+      // 昇順配列 nums を機種リスト defs [{name, count}] に分割してセグメント化
+      function sliceIntoSegments(nums, defs) {
+        var segs = [];
+        var offset = 0;
+        for (var i = 0; i < defs.length; i++) {
+          var d = defs[i];
+          segs.push({
+            name: d.name,
+            nums: nums.slice(offset, offset + d.count)
+          });
+          offset += d.count;
+        }
+        return segs;
+      }
+
+      // 複数セグメント（下→上）を上から下への描画配列へ反転結合
+      function bottomToTop(segments) {
+        var out = [];
+        for (var i = segments.length - 1; i >= 0; i--) {
+          var seg = segments[i];
+          var revNums = seg.nums.slice().reverse();
+          out.push({ name: seg.name, nums: revNums });
+        }
+        return out;
+      }
+
+      // 下段BOX生成ヘルパー（直上末尾の次から 右列:上→下 → 左列:下→上）
+      function makeLowerBox(id, code, prevUpperEnd, rightDefs, leftDefs) {
+        var rTotal = 0;
+        for (var i = 0; i < rightDefs.length; i++) rTotal += rightDefs[i].count;
+        var lTotal = 0;
+        for (var j = 0; j < leftDefs.length; j++) lTotal += leftDefs[j].count;
+
+        var rightNums = seqAfter(prevUpperEnd, rTotal);
+        var rightLast = rightNums[rightNums.length - 1];
+        var leftNums = seqAfter(rightLast, lTotal);
+
+        return {
+          id: id,
+          code: code,
+          right: {
+            isActual: true,
+            segments: sliceIntoSegments(rightNums, rightDefs)
+          },
+          left: {
+            isActual: true,
+            segments: bottomToTop(sliceIntoSegments(leftNums, leftDefs))
+          }
+        };
+      }
+
+      // ==========================================
+      // 上段 BOX1〜BOX14 実台番データ（4・9除外）
+      // ==========================================
+      var UPPER_BOXES = [
+        {
+          id: 'u-box1', code: 'BOX1',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: 'SAOⅡ', nums: seqRange(3563, 3581) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: 'SAOⅡ', nums: [3387, 3388].concat(seqRange(3500, 3515)) }]
+          }
+        },
+        {
+          id: 'u-box2', code: 'BOX2',
+          left: {
+            isActual: true,
+            segments: bottomToTop([
+              { name: 'ゴジエヴァ2', nums: seqRange(3368, 3377) },
+              { name: '吉宗', nums: seqRange(3378, 3386) }
+            ])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: '吉宗', nums: seqRange(3302, 3320) }]
+          }
+        },
+        {
+          id: 'u-box3', code: 'BOX3',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: '東京喰種', nums: seqRange(3273, 3288).concat([3300, 3301]) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: '東京喰種', nums: seqRange(3207, 3225) }]
+          }
+        },
+        {
+          id: 'u-box4', code: 'BOX4',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: '東京喰種', nums: seqRange(3178, 3188).concat(seqRange(3200, 3206)) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: '青ブタ', nums: seqRange(3112, 3130) }]
+          }
+        },
+        {
+          id: 'u-box5', code: 'BOX5',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: 'カバネリ海門', nums: seqRange(3083, 3088).concat(seqRange(3100, 3111)) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: 'カバネリ海門', nums: seqRange(3017, 3035) }]
+          }
+        },
+        {
+          id: 'u-box6', code: 'BOX6',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: '番長', nums: [2888].concat(seqRange(3000, 3016)) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: '番長', nums: seqRange(2822, 2838).concat([2850]) }]
+          }
+        },
+        {
+          id: 'u-box7', code: 'BOX7',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: 'ヴヴヴ2', nums: seqRange(2803, 2821) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: 'カラサー2', nums: seqRange(2728, 2738).concat(seqRange(2750, 2756)) }]
+          }
+        },
+        {
+          id: 'u-box8', code: 'BOX8',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: 'ミリオンゴット', nums: seqRange(2710, 2727) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: 'ミリオンゴット', nums: seqRange(2636, 2638).concat(seqRange(2650, 2663)) }]
+          }
+        },
+        {
+          id: 'u-box9', code: 'BOX9',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: '乙女5', nums: seqRange(2617, 2635) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: '乙女5', nums: seqRange(2553, 2571) }]
+          }
+        },
+        {
+          id: 'u-box10', code: 'BOX10',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: 'モンキー', nums: seqRange(2525, 2538).concat(seqRange(2550, 2552)) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: 'モンキー', nums: seqRange(2361, 2378) }]
+          }
+        },
+        {
+          id: 'u-box11', code: 'BOX11',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: 'ゴージャグ', nums: seqRange(2332, 2338).concat(seqRange(2350, 2360)) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: 'ゴージャグ', nums: seqRange(2268, 2286) }]
+          }
+        },
+        {
+          id: 'u-box12', code: 'BOX12',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: 'ファンキー', nums: seqRange(2250, 2267) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: 'ファンキー', nums: seqRange(2176, 2188).concat(seqRange(2200, 2203)) }]
+          }
+        },
+        {
+          id: 'u-box13', code: 'BOX13',
+          left: {
+            isActual: true,
+            segments: bottomToTop([{ name: 'マイジャグⅥ', nums: seqRange(2157, 2175) }])
+          },
+          right: {
+            isActual: true,
+            segments: [{ name: 'マイジャグⅥ', nums: seqRange(2083, 2088).concat(seqRange(2100, 2111)) }]
+          }
+        },
+        {
+          id: 'u-box14', code: 'BOX14',
+          left: {
+            isActual: true,
+            segments: bottomToTop([
+              { name: '南国育ち', nums: seqRange(2065, 2070) },
+              { name: 'ヤバチバ', nums: seqRange(2071, 2073) },
+              { name: 'チバリヨ2', nums: seqRange(2075, 2080) },
+              { name: '沖スロ', nums: [2081] },
+              { name: 'アカマター', nums: [2082] }
+            ])
+          },
+          right: {
+            isActual: true,
+            segments: [
+              { name: 'ハイビリターン', nums: seqRange(2001, 2003) },
+              { name: 'キングハナ', nums: seqRange(2005, 2011) },
+              { name: 'ドラハナ', nums: seqRange(2012, 2018) }
+            ]
+          }
+        }
+      ];
+
+      // ==========================================
+      // 下段 BOX1〜BOX15 実台番・機種名データ（合計434台）
+      // ==========================================
+      var LOWER_BOXES = [
+        // l-box1 (訂正版固定 右15 / 左15)
+        {
+          id: 'l-box1', code: 'BOX1',
+          right: {
+            isActual: true,
+            segments: sliceIntoSegments(seqRange(3611, 3628).slice(0, 15), [
+              { name: '邪神ちゃん', count: 3 },
+              { name: 'かのかり', count: 3 },
+              { name: '銭形5', count: 3 },
+              { name: 'バイオRE:3', count: 3 },
+              { name: 'トラブル', count: 3 }
+            ])
+          },
+          left: {
+            isActual: true,
+            segments: bottomToTop(sliceIntoSegments(seqRange(3630, 3657).slice(0, 15), [
+              { name: 'やじきた', count: 2 },
+              { name: '牙狼', count: 2 },
+              { name: '転生王女と天才令嬢の魔法革命', count: 3 },
+              { name: 'パリピ公明', count: 2 },
+              { name: '見える子ちゃん', count: 2 },
+              { name: '風林火山', count: 2 },
+              { name: '異世界放浪メシ', count: 2 }
+            ]))
+          }
+        },
+        makeLowerBox('l-box2', 'BOX2', 3515,
+          [
+            { name: 'ブラックジャック', count: 3 },
+            { name: '鉄拳6', count: 3 },
+            { name: '化物語', count: 3 },
+            { name: 'バジリスク絆2', count: 3 },
+            { name: 'アズレン', count: 3 }
+          ],
+          [
+            { name: 'ゴットイータ', count: 3 },
+            { name: '東リベ', count: 3 },
+            { name: 'バイオ5', count: 3 },
+            { name: 'ラグナドール', count: 3 },
+            { name: 'レヴュースタァライト', count: 3 }
+          ]
+        ),
+        makeLowerBox('l-box3', 'BOX3', 3320,
+          [
+            { name: '魔法少女にあこがれて', count: 5 },
+            { name: 'ワールドダイスター', count: 5 },
+            { name: '新鬼武者', count: 5 }
+          ],
+          [
+            { name: '喰霊', count: 5 },
+            { name: 'アサルトリリィ', count: 5 },
+            { name: '攻殻機動隊', count: 5 }
+          ]
+        ),
+        makeLowerBox('l-box4', 'BOX4', 3225,
+          [
+            { name: 'ヴィヴィ', count: 7 },
+            { name: 'ガンゲイルオンライン', count: 8 }
+          ],
+          [
+            { name: 'ゼーガペイン', count: 8 },
+            { name: '聖闘士星矢', count: 7 }
+          ]
+        ),
+        makeLowerBox('l-box5', 'BOX5', 3130,
+          [{ name: '禁書目録2', count: 15 }],
+          [{ name: '獣王', count: 15 }]
+        ),
+        makeLowerBox('l-box6', 'BOX6', 3035,
+          [{ name: 'リコリコ', count: 15 }],
+          [{ name: 'リコリコ', count: 15 }]
+        ),
+        makeLowerBox('l-box7', 'BOX7', 2850,
+          [{ name: '北斗', count: 15 }],
+          [{ name: 'モンハン:サンブレ', count: 15 }]
+        ),
+        makeLowerBox('l-box8', 'BOX8', 2756,
+          [{ name: '戦コレ6', count: 14 }],
+          [{ name: 'マギレコ', count: 15 }]
+        ),
+        makeLowerBox('l-box9', 'BOX9', 2663,
+          [{ name: 'モンハン', count: 14 }],
+          [{ name: 'モンハン', count: 14 }]
+        ),
+        makeLowerBox('l-box10', 'BOX10', 2571,
+          [
+            { name: 'エヴァ約束の扉', count: 6 },
+            { name: 'ハナビ', count: 8 }
+          ],
+          [
+            { name: 'かぐや', count: 7 },
+            { name: '炎炎2', count: 7 }
+          ]
+        ),
+        makeLowerBox('l-box11', 'BOX11', 2378,
+          [
+            { name: 'クレアの秘宝伝', count: 4 },
+            { name: 'シェイクボーナストリガー', count: 3 },
+            { name: '不二子', count: 2 },
+            { name: 'ツインエンジェル2', count: 4 },
+            { name: '異世界カルテット', count: 1 }
+          ],
+          [
+            { name: 'タコスロ', count: 3 },
+            { name: 'ケロット5', count: 3 },
+            { name: 'アレックスブライト', count: 3 },
+            { name: 'サンダーⅤ', count: 5 }
+          ]
+        ),
+        makeLowerBox('l-box12', 'BOX12', 2286,
+          [
+            { name: 'ネオアイムジャグラー', count: 8 },
+            { name: 'ハッピージャグラー', count: 6 }
+          ],
+          [
+            { name: 'ハッピージャグラー', count: 6 },
+            { name: 'ネオアイムジャグラー', count: 8 }
+          ]
+        ),
+        makeLowerBox('l-box13', 'BOX13', 2203,
+          [{ name: 'マイジャグⅥ', count: 14 }],
+          [
+            { name: 'ミラクルジャグラー', count: 7 },
+            { name: 'ジャグラーガールズ', count: 7 }
+          ]
+        ),
+        makeLowerBox('l-box14', 'BOX14', 2111,
+          [{ name: 'マイジャグⅤ', count: 14 }],
+          [{ name: 'マイジャグⅤ', count: 14 }]
+        ),
+        makeLowerBox('l-box15', 'BOX15', 2018,
+          [{ name: '沖ドキデュオ', count: 14 }],
+          [{ name: '沖ドキブラック', count: 14 }]
+        )
+      ];
+
+      // localStorage 読み込み・保存
+      var memoData = {};
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) memoData = JSON.parse(raw) || {};
+      } catch (e) {
+        memoData = {};
+      }
+
+      var customModels = {};
+      try {
+        var rawCustom = localStorage.getItem(CUSTOM_MODELS_KEY);
+        if (rawCustom) {
+          customModels = JSON.parse(rawCustom) || {};
+        } else if (BAKED_CUSTOM_MODELS && typeof BAKED_CUSTOM_MODELS === 'object') {
+          customModels = JSON.parse(JSON.stringify(BAKED_CUSTOM_MODELS));
+        }
+      } catch (e) {
+        customModels = {};
+      }
+
+      function saveCustomModels() {
+        try {
+          localStorage.setItem(CUSTOM_MODELS_KEY, JSON.stringify(customModels));
+        } catch (e) {
+          // ストレージ制限時は無視
+        }
+      }
+
+      function getSideNums(sideData) {
+        var nums = [];
+        for (var i = 0; i < sideData.segments.length; i++) {
+          var segNums = sideData.segments[i].nums;
+          for (var j = 0; j < segNums.length; j++) {
+            nums.push(segNums[j]);
+          }
+        }
+        return nums;
+      }
+
+      function resolveSideSegments(boxId, sidePosition, sideData) {
+        var key = boxId + '_' + sidePosition;
+        var override = customModels[key];
+        if (!override || !Array.isArray(override) || override.length === 0) {
+          return sideData.segments;
+        }
+        var allNums = getSideNums(sideData);
+        var overrideTotal = 0;
+        for (var i = 0; i < override.length; i++) {
+          overrideTotal += Number(override[i].count) || 0;
+        }
+        if (overrideTotal !== allNums.length) {
+          return sideData.segments;
+        }
+        return sliceIntoSegments(allNums, override);
+      }
+
+      var isEditMode = false;
+      var editToastEl = document.getElementById('editToast');
+      var toastTimer = null;
+
+      function showEditToast(msg) {
+        editToastEl.textContent = msg;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          editToastEl.textContent = '';
+        }, 3000);
+      }
+
+      function saveMemoData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(memoData));
+        } catch (e) {
+          // ストレージ制限時は無視
+        }
+        updateRecordCount();
+      }
+
+      function updateRecordCount() {
+        var count = 0;
+        for (var k in memoData) {
+          if (Object.prototype.hasOwnProperty.call(memoData, k)) {
+            var entry = memoData[k];
+            if (entry && entry.status && entry.status !== 'none') {
+              count++;
+            }
+          }
+        }
+        document.getElementById('recordCountBadge').textContent = '記録 ' + count + '台';
+      }
+
+      function createSideElement(sideData, sidePosition, boxCode, boxId) {
+        var sideEl = document.createElement('div');
+        sideEl.className = 'box-side ' + sidePosition;
+
+        var barEl = document.createElement('div');
+        barEl.className = 'model-bar';
+
+        var cellsEl = document.createElement('div');
+        cellsEl.className = 'cells-col';
+
+        var cellHeightPx = 24;
+        var resolvedSegments = resolveSideSegments(boxId, sidePosition, sideData);
+
+        resolvedSegments.forEach(function (seg, segIndex) {
+          var segHeight = seg.nums.length * cellHeightPx;
+
+          var barSeg = document.createElement('div');
+          barSeg.className = 'model-segment' + (!sideData.isActual || seg.name === '未入力' ? ' is-empty' : '');
+          barSeg.style.height = segHeight + 'px';
+
+          var textEl = document.createElement('span');
+          textEl.className = 'model-text';
+          textEl.textContent = seg.name;
+          barSeg.appendChild(textEl);
+          barSeg.addEventListener('click', function () {
+            if (isEditMode) {
+              openEditModelModal(boxId, sidePosition, sideData);
+            }
+          });
+          barEl.appendChild(barSeg);
+
+          seg.nums.forEach(function (num, numIndex) {
+            var cell = document.createElement('div');
+            cell.className = 'unit-cell';
+
+            if (segIndex > 0 && numIndex === 0) {
+              cell.classList.add('segment-boundary');
+            }
+
+            cell.textContent = String(num);
+            cell.dataset.num = String(num);
+            cell.dataset.model = seg.name;
+            cell.dataset.box = boxCode;
+
+            applyCellVisual(cell, String(num));
+
+            cell.addEventListener('click', function () {
+              if (isEditMode) {
+                openEditModelModal(boxId, sidePosition, sideData);
+              } else {
+                openEditModal(String(num), seg.name);
+              }
+            });
+
+            cellsEl.appendChild(cell);
+          });
+        });
+
+        // 左列: 台番 → 機種名 ／ 右列: 機種名 → 台番
+        if (sidePosition === 'left') {
+          sideEl.appendChild(cellsEl);
+          sideEl.appendChild(barEl);
+        } else {
+          sideEl.appendChild(barEl);
+          sideEl.appendChild(cellsEl);
+        }
+
+        return sideEl;
+      }
+
+      function applyCellVisual(cell, numStr) {
+        cell.classList.remove('status-high', 'status-empty', 'status-avoid');
+        var entry = memoData[numStr];
+        if (!entry) return;
+        if (entry.status === 'high') cell.classList.add('status-high');
+        if (entry.status === 'empty') cell.classList.add('status-empty');
+        if (entry.status === 'avoid') cell.classList.add('status-avoid');
+      }
+
+      function createBoxCard(box) {
+        var card = document.createElement('div');
+        card.className = 'box-card';
+        card.id = box.id;
+
+        var body = document.createElement('div');
+        body.className = 'box-body';
+        body.appendChild(createSideElement(box.left, 'left', box.code, box.id));
+        body.appendChild(createSideElement(box.right, 'right', box.code, box.id));
+        card.appendChild(body);
+
+        return card;
+      }
+
+      function renderAll() {
+        var upperRow = document.getElementById('upperRow');
+        var lowerRow = document.getElementById('lowerRow');
+        upperRow.innerHTML = '';
+        lowerRow.innerHTML = '';
+
+        UPPER_BOXES.forEach(function (box) {
+          upperRow.appendChild(createBoxCard(box));
+        });
+        LOWER_BOXES.forEach(function (box) {
+          lowerRow.appendChild(createBoxCard(box));
+        });
+
+        updateRecordCount();
+      }
+
+      // ズーム制御
+      var currentZoom = 1.0;
+      var mapCanvas = document.getElementById('mapCanvas');
+      var zoomLabel = document.getElementById('zoomLabel');
+
+      function applyZoom() {
+        mapCanvas.style.transform = 'scale(' + currentZoom.toFixed(2) + ')';
+        zoomLabel.textContent = Math.round(currentZoom * 100) + '%';
+      }
+
+      document.getElementById('zoomInBtn').addEventListener('click', function () {
+        if (currentZoom < 1.8) {
+          currentZoom += 0.1;
+          applyZoom();
+        }
+      });
+
+      document.getElementById('zoomOutBtn').addEventListener('click', function () {
+        if (currentZoom > 0.4) {
+          currentZoom -= 0.1;
+          applyZoom();
+        }
+      });
+
+      zoomLabel.addEventListener('click', function () {
+        currentZoom = 1.0;
+        applyZoom();
+      });
+
+      // 検索処理
+      var searchInput = document.getElementById('searchInput');
+      var searchMessage = document.getElementById('searchMessage');
+
+      function clearHighlight() {
+        var highlighted = document.querySelectorAll('.unit-cell.is-highlighted');
+        for (var i = 0; i < highlighted.length; i++) {
+          highlighted[i].classList.remove('is-highlighted');
+        }
+        searchMessage.textContent = '';
+        searchMessage.classList.remove('ok');
+      }
+
+      function executeSearch() {
+        clearHighlight();
+        var q = searchInput.value.trim();
+        if (!q) return;
+
+        if (/^\d+$/.test(q) && hasForbiddenDigit(q)) {
+          searchMessage.textContent = '「' + q + '」は 4・9 を含むため欠番です（不使用）';
+          return;
+        }
+
+        var cells = document.querySelectorAll('.unit-cell[data-num]');
+        var matched = [];
+        var qLower = q.toLowerCase();
+
+        for (var i = 0; i < cells.length; i++) {
+          var cell = cells[i];
+          var num = cell.dataset.num;
+          var model = (cell.dataset.model || '').toLowerCase();
+          if (num.indexOf(q) !== -1 || model.indexOf(qLower) !== -1) {
+            cell.classList.add('is-highlighted');
+            matched.push(cell);
+          }
+        }
+
+        if (matched.length > 0) {
+          searchMessage.textContent = matched.length + '台ヒットしました';
+          searchMessage.classList.add('ok');
+          matched[0].scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        } else {
+          searchMessage.textContent = '該当する台が見つかりませんでした';
+        }
+      }
+
+      document.getElementById('searchBtn').addEventListener('click', executeSearch);
+      document.getElementById('clearSearchBtn').addEventListener('click', function () {
+        searchInput.value = '';
+        clearHighlight();
+      });
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') executeSearch();
+      });
+
+      // ステータスワンタップモーダル処理
+      var editModal = document.getElementById('editModal');
+      var modalTitle = document.getElementById('modalTitle');
+      var modalSubtitle = document.getElementById('modalSubtitle');
+      var statusButtons = document.querySelectorAll('.status-choice');
+      var activeNum = null;
+
+      function setModalStatusUI(status) {
+        var current = status || 'none';
+        for (var i = 0; i < statusButtons.length; i++) {
+          var btn = statusButtons[i];
+          if (btn.dataset.status === current) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        }
+      }
+
+      function openEditModal(numStr, modelName) {
+        activeNum = numStr;
+        modalTitle.textContent = numStr + ' 番台';
+        modalSubtitle.textContent = modelName;
+        var existing = memoData[numStr] || { status: 'none' };
+        setModalStatusUI(existing.status);
+        editModal.classList.add('open');
+      }
+
+      function closeEditModal() {
+        editModal.classList.remove('open');
+        activeNum = null;
+      }
+
+      for (var s = 0; s < statusButtons.length; s++) {
+        statusButtons[s].addEventListener('click', function () {
+          if (!activeNum) return;
+          var selectedStatus = this.dataset.status;
+          if (selectedStatus === 'none') {
+            delete memoData[activeNum];
+          } else {
+            memoData[activeNum] = { status: selectedStatus };
+          }
+          saveMemoData();
+          var cell = document.querySelector('.unit-cell[data-num="' + activeNum + '"]');
+          if (cell) applyCellVisual(cell, activeNum);
+          closeEditModal();
+        });
+      }
+
+      document.getElementById('modalCloseBtn').addEventListener('click', closeEditModal);
+      editModal.addEventListener('click', function (e) {
+        if (e.target === editModal) closeEditModal();
+      });
+
+      // ==========================================
+      // 編集モード切り替え・モーダル・出力処理
+      // ==========================================
+      var editModeToggleBtn = document.getElementById('editModeToggleBtn');
+      editModeToggleBtn.addEventListener('click', function () {
+        isEditMode = !isEditMode;
+        document.body.classList.toggle('is-edit-mode', isEditMode);
+        editModeToggleBtn.classList.toggle('active', isEditMode);
+        editModeToggleBtn.textContent = isEditMode ? '編集モード: ON' : '編集モード: OFF';
+      });
+
+      var editModelModal = document.getElementById('editModelModal');
+      var editModelTitle = document.getElementById('editModelTitle');
+      var editModelSubtitle = document.getElementById('editModelSubtitle');
+      var editSegList = document.getElementById('editSegList');
+      var editTotalBar = document.getElementById('editTotalBar');
+      var editModelSaveBtn = document.getElementById('editModelSaveBtn');
+
+      var editingTarget = null;
+
+      function updateEditTotal() {
+        if (!editingTarget) return;
+        var countInputs = editSegList.querySelectorAll('.edit-seg-count');
+        var sum = 0;
+        for (var i = 0; i < countInputs.length; i++) {
+          sum += Math.max(0, parseInt(countInputs[i].value, 10) || 0);
+        }
+        var ok = sum === editingTarget.expectedTotal;
+        editTotalBar.textContent = '合計: ' + sum + ' / ' + editingTarget.expectedTotal + ' 台' + (ok ? '（OK）' : '（台数が一致していません）');
+        editTotalBar.classList.toggle('is-error', !ok);
+        editModelSaveBtn.disabled = !ok;
+      }
+
+      function createSegRow(name, count) {
+        var row = document.createElement('div');
+        row.className = 'edit-seg-row';
+
+        var nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'edit-seg-name';
+        nameInput.placeholder = '機種名';
+        nameInput.value = name || '';
+
+        var countInput = document.createElement('input');
+        countInput.type = 'number';
+        countInput.min = '1';
+        countInput.max = '30';
+        countInput.className = 'edit-seg-count';
+        countInput.value = String(count || 1);
+        countInput.addEventListener('input', updateEditTotal);
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'edit-seg-del';
+        delBtn.textContent = '削除';
+        delBtn.addEventListener('click', function () {
+          row.remove();
+          updateEditTotal();
+        });
+
+        row.appendChild(nameInput);
+        row.appendChild(countInput);
+        row.appendChild(delBtn);
+        return row;
+      }
+
+      function openEditModelModal(boxId, sidePosition, sideData) {
+        var allNums = getSideNums(sideData);
+        editingTarget = {
+          boxId: boxId,
+          sidePosition: sidePosition,
+          expectedTotal: allNums.length
+        };
+        var sideLabel = sidePosition === 'left' ? '左列（上から下）' : '右列（上から下）';
+        editModelTitle.textContent = sideLabel + ' の機種編集';
+        editModelSubtitle.textContent = '台番: ' + allNums[0] + ' 〜 ' + allNums[allNums.length - 1] + '（全' + allNums.length + '台）';
+
+        editSegList.innerHTML = '';
+        var currentSegs = resolveSideSegments(boxId, sidePosition, sideData);
+        currentSegs.forEach(function (seg) {
+          editSegList.appendChild(createSegRow(seg.name, seg.nums.length));
+        });
+
+        updateEditTotal();
+        editModelModal.classList.add('open');
+      }
+
+      function closeEditModelModal() {
+        editModelModal.classList.remove('open');
+        editingTarget = null;
+      }
+
+      document.getElementById('addSegBtn').addEventListener('click', function () {
+        editSegList.appendChild(createSegRow('', 1));
+        updateEditTotal();
+      });
+
+      document.getElementById('editModelCloseBtn').addEventListener('click', closeEditModelModal);
+      document.getElementById('editModelCancelBtn').addEventListener('click', closeEditModelModal);
+      editModelModal.addEventListener('click', function (e) {
+        if (e.target === editModelModal) closeEditModelModal();
+      });
+
+      editModelSaveBtn.addEventListener('click', function () {
+        if (!editingTarget) return;
+        var rows = editSegList.querySelectorAll('.edit-seg-row');
+        var newDefs = [];
+        var sum = 0;
+        for (var i = 0; i < rows.length; i++) {
+          var name = rows[i].querySelector('.edit-seg-name').value.trim() || '未入力';
+          var count = parseInt(rows[i].querySelector('.edit-seg-count').value, 10) || 0;
+          if (count > 0) {
+            newDefs.push({ name: name, count: count });
+            sum += count;
+          }
+        }
+        if (sum !== editingTarget.expectedTotal) {
+          updateEditTotal();
+          return;
+        }
+        customModels[editingTarget.boxId + '_' + editingTarget.sidePosition] = newDefs;
+        saveCustomModels();
+        renderAll();
+        closeEditModelModal();
+        showEditToast('機種名を保存して反映しました');
+      });
+
+      function buildExportJsonObject() {
+        var out = {};
+        function collect(list) {
+          list.forEach(function (box) {
+            ['left', 'right'].forEach(function (pos) {
+              var segs = resolveSideSegments(box.id, pos, box[pos]);
+              out[box.id + '_' + pos] = segs.map(function (s) {
+                return { name: s.name, count: s.nums.length };
+              });
+            });
+          });
+        }
+        collect(UPPER_BOXES);
+        collect(LOWER_BOXES);
+        return out;
+      }
+
+      document.getElementById('copyJsonBtn').addEventListener('click', function () {
+        var jsonStr = JSON.stringify(buildExportJsonObject(), null, 2);
+        var ta = document.createElement('textarea');
+        ta.value = jsonStr;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showEditToast('JSONをコピーしました');
+        } catch (e) {
+          showEditToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      });
+
+      document.getElementById('exportHtmlBtn').addEventListener('click', function () {
+        var bakedObj = buildExportJsonObject();
+        var bakedJson = JSON.stringify(bakedObj);
+        var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        var replaced = html.replace(
+          /\/\*__BAKED_CUSTOM_MODELS_START__\*\/[\s\S]*?\/\*__BAKED_CUSTOM_MODELS_END__\*\//,
+          '/*__BAKED_CUSTOM_MODELS_START__*/' + bakedJson + '/*__BAKED_CUSTOM_MODELS_END__*/'
+        );
+        replaced = replaced.replace('class="is-edit-mode"', '');
+        var blob = new Blob([replaced], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showEditToast('最新の index.html をダウンロードしました');
+      });
+
+      document.getElementById('resetCustomBtn').addEventListener('click', function () {
+        customModels = {};
+        try {
+          localStorage.removeItem(CUSTOM_MODELS_KEY);
+        } catch (e) {
+          // 無視
+        }
+        renderAll();
+        showEditToast('初期状態にリセットしました');
+      });
+
+      // 初期描画
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
